@@ -63,9 +63,9 @@ describe("On Call Engineer waitlist page", () => {
     expect(button).toBeDisabled();
     expect(email).toBeDisabled();
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "You’re on the list. We’ll be in touch before launch.",
-    );
+    const confirmation = await screen.findByRole("status");
+    expect(confirmation).toHaveTextContent("You’re on the list.");
+    expect(confirmation).toHaveTextContent("We’ll be in touch before launch.");
   });
 
   it("replaces disabled controls with local confirmation after 450 milliseconds", () => {
@@ -96,9 +96,9 @@ describe("On Call Engineer waitlist page", () => {
       vi.advanceTimersByTime(1);
     });
 
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "You’re on the list. We’ll be in touch before launch.",
-    );
+    const confirmation = screen.getByRole("status");
+    expect(confirmation).toHaveTextContent("You’re on the list.");
+    expect(confirmation).toHaveTextContent("We’ll be in touch before launch.");
     expect(screen.queryByLabelText(/work email/i)).not.toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });

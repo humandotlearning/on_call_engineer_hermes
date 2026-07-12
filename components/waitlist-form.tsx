@@ -30,33 +30,39 @@ export function WaitlistForm() {
 
   if (isSubmitted) {
     return (
-      <p role="status">You’re on the list. We’ll be in touch before launch.</p>
+      <div className="waitlist-success" role="status">
+        <span aria-hidden="true">✓</span>
+        <div><strong>You’re on the list.</strong><p>We’ll be in touch before launch.</p></div>
+      </div>
     );
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit}>
-      <label htmlFor="waitlist-email">Work email</label>
-      <input
-        ref={inputRef}
-        aria-describedby={error ? "waitlist-error" : undefined}
-        aria-invalid={Boolean(error)}
-        disabled={isSubmitting}
-        id="waitlist-email"
-        name="email"
-        onChange={(event) => setEmail(event.target.value)}
-        required
-        type="email"
-        value={email}
-      />
+    <form className="waitlist-form" noValidate onSubmit={handleSubmit}>
+      <label className="form-label" htmlFor="waitlist-email">Work email</label>
+      <div className="form-row">
+        <input
+          ref={inputRef}
+          aria-describedby={error ? "waitlist-error" : undefined}
+          aria-invalid={Boolean(error)}
+          disabled={isSubmitting}
+          id="waitlist-email"
+          name="email"
+          onChange={(event) => setEmail(event.target.value)}
+          placeholder="you@company.com"
+          required
+          type="email"
+          value={email}
+        />
+        <button disabled={isSubmitting} type="submit">
+          {isSubmitting ? "Joining waitlist…" : "Request early access"}
+        </button>
+      </div>
       {error ? (
-        <p id="waitlist-error" role="alert">
-          {error}
-        </p>
-      ) : null}
-      <button disabled={isSubmitting} type="submit">
-        {isSubmitting ? "Joining waitlist…" : "Request early access"}
-      </button>
+        <p className="form-error" id="waitlist-error" role="alert">{error}</p>
+      ) : (
+        <p className="form-note">Early access for teams carrying production.</p>
+      )}
     </form>
   );
 }

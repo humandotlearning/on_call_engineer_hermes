@@ -102,4 +102,13 @@ describe("On Call Engineer waitlist page", () => {
     expect(screen.queryByLabelText(/work email/i)).not.toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
+
+  it("shows how agents investigate, remediate, and escalate an incident", () => {
+    render(<Page />);
+
+    expect(screen.getByText("Live triage / 04:26 UTC")).toBeInTheDocument();
+    expect(screen.getByText("Investigating signal")).toBeInTheDocument();
+    expect(screen.getByText("Validating safe remediation")).toBeInTheDocument();
+    expect(screen.getByText("Human escalation threshold")).toBeInTheDocument();
+  });
 });

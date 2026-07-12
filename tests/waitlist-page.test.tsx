@@ -50,6 +50,24 @@ describe("On Call Engineer waitlist page", () => {
     expect(email).toHaveFocus();
   });
 
+  it.each([
+    "operator@.example.com",
+    "operator@example..com",
+    "operator@-example.com",
+  ])("rejects the browser-invalid domain email %s", async (invalidEmail) => {
+    const user = userEvent.setup();
+    render(<Page />);
+
+    const email = screen.getByLabelText(/work email/i);
+    await user.type(email, invalidEmail);
+    await user.click(screen.getByRole("button", { name: /request early access/i }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Enter a valid work email to join the waitlist.",
+    );
+    expect(email).toHaveFocus();
+  });
+
   it("confirms a valid email locally without submitting it to a service", async () => {
     const user = userEvent.setup();
     render(<Page />);

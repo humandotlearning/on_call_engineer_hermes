@@ -2,8 +2,6 @@
 
 import { FormEvent, useRef, useState } from "react";
 
-const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 export function WaitlistForm() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -14,7 +12,7 @@ export function WaitlistForm() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!validEmail.test(email.trim())) {
+    if (!inputRef.current?.validity.valid) {
       setError("Enter a valid work email to join the waitlist.");
       inputRef.current?.focus();
       return;

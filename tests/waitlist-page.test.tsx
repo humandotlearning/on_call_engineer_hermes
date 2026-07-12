@@ -1,10 +1,12 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act } from "react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import Page from "../app/page";
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
 });
 
 describe("On Call Engineer waitlist page", () => {
@@ -34,17 +36,70 @@ describe("On Call Engineer waitlist page", () => {
     expect(screen.getByLabelText(/work email/i)).toHaveFocus();
   });
 
+  it("keeps a malformed email submission connected to clear feedback", async () => {
+    const user = userEvent.setup();
+    render(<Page />);
+
+    const email = screen.getByLabelText(/work email/i);
+    await user.type(email, "not-an-email");
+    await user.click(screen.getByRole("button", { name: /request early access/i }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Enter a valid work email to join the waitlist.",
+    );
+    expect(email).toHaveFocus();
+  });
+
   it("confirms a valid email locally without submitting it to a service", async () => {
     const user = userEvent.setup();
     render(<Page />);
 
-    await user.type(screen.getByLabelText(/work email/i), "operator@example.com");
-    await user.click(screen.getByRole("button", { name: /request early access/i }));
+    const email = screen.getByLabelText(/work email/i);
+    const button = screen.getByRole("button", { name: /request early access/i });
+    await user.type(email, "operator@example.com");
+    await user.click(button);
 
-    expect(screen.getByRole("button")).toHaveTextContent("Joining waitlist…");
+    expect(button).toHaveTextContent("Joining waitlist…");
+    expect(button).toBeDisabled();
+    expect(email).toBeDisabled();
 
     expect(await screen.findByRole("status")).toHaveTextContent(
       "You’re on the list. We’ll be in touch before launch.",
     );
+  });
+
+  it("replaces disabled controls with local confirmation after 450 milliseconds", () => {
+    vi.useFakeTimers();
+    render(<Page />);
+
+    const email = screen.getByLabelText(/work email/i);
+    const form = email.closest("form");
+
+    if (!form) {
+      throw new Error("Waitlist email must belong to a form.");
+    }
+
+    fireEvent.change(email, { target: { value: "operator@example.com" } });
+    fireEvent.submit(form);
+
+    const button = screen.getByRole("button", { name: "Joining waitlist…" });
+    expect(button).toBeDisabled();
+    expect(email).toBeDisabled();
+
+    act(() => {
+      vi.advanceTimersByTime(449);
+    });
+
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "You’re on the list. We’ll be in touch before launch.",
+    );
+    expect(screen.queryByLabelText(/work email/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });
